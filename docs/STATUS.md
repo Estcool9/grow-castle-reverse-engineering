@@ -1,6 +1,6 @@
 # Status and handover
 
-Updated: 2026-12-27.
+Updated: 2026-12-28.
 
 ## Coverage
 | Area | State | Where |
@@ -8,20 +8,20 @@ Updated: 2026-12-27.
 | Package, engine, tables | done | findings/2026-12-27-static-analysis.md |
 | Upgrade prices | done; castle and archer checked in game | same, `tools/costs.py` |
 | Monster scaling by wave | done (static) | findings/2026-12-27-wave-scaling.md, `tools/waves.py` |
-| Normal monsters per wave | done; checked at wave 1 | findings/2026-12-27-wave-count.md, `tools/wavecount.py` |
-| Castle and archer base stats | partial | findings/2026-12-27-systems.md |
-| Unit damage, skills, crits, resistances | partial | findings/2026-12-27-crit-items.md |
-| Bosses, champions, extra monsters | partial | |
+| Wave contents (normal, extra, champion, boss) | done (static); checked at wave 1 | findings/2026-12-27-wave-count.md, 2026-12-28-wave-schedule.md |
+| Offline wave totals (HP, gold, EXP) | first version, no bonuses | `tools/sim.py` |
+| Skill value, duration, MP | done (static) | findings/2026-12-28-skills-colonies-gear.md, `tools/skills.py` |
+| Colonies | gold formula; workers unverified | same |
+| Unit damage, crits, resistances, gear | partial | findings/2026-12-27-crit-items.md, 2026-12-28-skills-colonies-gear.md |
 | Time model | overview | findings/2026-12-27-time-and-data.md |
-| Items, orbs, treasures | overview | findings/2026-12-27-crit-items.md |
 | Persistence and services | overview | findings/2026-12-27-systems.md |
-| Colonies, dungeons, guild wars, offline rewards | not started | |
+| Drop odds, dungeons, guild wars, dragons, events | not started | |
 
 ## Next
-1. Skill damage by level (`Skills` fields) and a hero damage calculator.
-2. Boss and champion schedule.
-3. Colonies and offline rewards.
-4. A wave simulator combining `waves.py`, `wavecount.py` and monster base stats.
+1. Check boss at wave 5 and `sim.py` gold in game.
+2. Drop odds and upgrade rules.
+3. Dungeons, dragons, passive tree.
+4. Damage-per-second model to estimate the reachable wave.
 
 ## Scope
 See PROJECT_VISION.md. Nothing targets online progress: no save editing, request forging or account changes.
