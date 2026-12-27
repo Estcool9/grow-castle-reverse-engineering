@@ -1,36 +1,48 @@
-# Claude model routing and token budget
 
-Reviewed 2026-12-27. Recheck official Anthropic pages because model availability and prices change.
+# Model routing and token-efficient Android/game observation
 
-## Recommended routing
+Reviewed: 2026-12-27.
 
+## Model routing
 | Work | Model |
 |---|---|
-| Small classification, metadata extraction, short summaries | Haiku |
-| Routine code, JADX interpretation, targeted analysis, scripts, docs, backlog | Sonnet |
-| Difficult architecture synthesis, competing hypotheses, non-trivial formula reasoning, final audit | Opus |
+| Small classification, metadata extraction, short summaries | Small/fast model |
+| Routine code, targeted JADX interpretation, scripts, docs, state parsing | Medium-cost coding model |
+| Difficult architecture synthesis, competing hypotheses, non-trivial formula reasoning, final audit | High-reasoning model |
 
-Anthropic's 2026-12-21 announcement lists Opus 5.6 at $4/M input tokens and $20/M output tokens, and Sonnet 5.6 at $2/M input tokens and $10/M output tokens on the API. Sonnet is the sensible default for broad, iterative research; route only high-judgment questions to Opus. Claude app/plan usage limits are separate from API per-token prices.
-
-Model IDs:
-- claude-opus-5-6
-- claude-sonnet-5-6
-
-Official references:
-- https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
-- https://platform.claude.com/docs/en/models/overview
-- https://platform.claude.com/docs/en/models/opus-5-6/overview
+Choose the lowest-cost model that can produce a verifiable result. Escalate only when a cheap pass leaves a material ambiguity. Keep current provider model IDs and prices in a separate, date-stamped note; check official pricing/model pages before making cost claims.
 
 ## Reduce tokens without reducing rigor
-1. Build once, query repeatedly: generate manifest reports, class/method indexes, string indexes, native-library inventories and resource lists locally.
+1. Build once, query repeatedly: save manifest reports, class/method indexes, string indexes, native-library inventories, resource schemas and UI parsers locally.
 2. Retrieval first: search by concept/class/string, inspect callers/callees, extract only relevant methods and small context.
-3. Keep a compact evidence ledger. Store long logs and complete decompilation locally; send evidence IDs, paths, hashes and short excerpts to the model.
+3. Keep a compact evidence ledger. Store long logs and complete decompilation locally; send the model evidence IDs, paths, hashes and short excerpts.
 4. Avoid repeated context: stable rules stay in CLAUDE.md; current status goes in a short handover.
-5. Use agents selectively for independent work (save format vs. wave formula); avoid duplicate reconnaissance and shared-file collisions.
+5. Use agents selectively for independent tasks; avoid duplicate reconnaissance and shared-file collisions.
 6. Escalate with a precise packet: question, competing hypotheses, strongest evidence, counter-evidence and decision required.
 7. Stop when evidence is sufficient.
 
-## Escalation rule
-Start with Sonnet at moderate effort for a scoped task. Use Opus only when two careful Sonnet/local-tool passes leave material ambiguity, reasoning spans several subsystems, or a high-impact architecture/formula conclusion is required.
+## Android agent: semantic data first, images last
+1. Read the accessibility/element tree first and select only relevant text/labels/values.
+2. Parse it locally into typed fields (screen, wave, hero levels, formation, resources, inventory, etc.).
+3. Cache the last known state with timestamp, provenance and confidence.
+4. Return only the requested fields or a diff of changed fields; do not resend the whole tree each turn.
+5. If the game uses a canvas and the accessibility tree is empty/incomplete, take a local screenshot, crop/resize the relevant region and run OCR/local vision.
+6. Return extracted numbers, labels, coordinates and confidence as compact JSON. Keep the screenshot local and ephemeral.
+7. Escalate to a full screenshot delivered to the main multimodal model only when a specific ambiguity cannot be resolved locally.
 
-Keep the research objective broad, but each investigation narrow and testable. Do not select the most expensive model just because the project is large.
+The private CT144 setup records mobile_list_elements_on_screen as the first read and mobile_take_screenshot as fallback. Actual Grow Castle screens are not tested on CT144. A private CT115 ten-target mock UI test (including a faux game screen) recorded 8/10 for Gemma E2B (6.9 s median), 8/10 for LFM3-Omni (12.5 s) and 10/10 for Qwen4 (39.5 s; one manual recount). These are preliminary local routing observations, not a benchmark of actual gameplay.
+
+## Compact state contract
+Prefer one versioned JSON record with:
+- observation time and source (accessibility/local OCR/local vision);
+- screen name and completeness;
+- progression (wave, castle, town archers);
+- economy (gold, white/orange crystals);
+- formation (leader, heroes, troops, towers);
+- inventory/equipment/skills summaries;
+- per-field confidence/provenance and changed-field list.
+
+Missing values stay unknown/null. Never invent values from a partial screen. Account identifiers, credentials, cookies, tokens, screenshots and personal snapshots remain local/private.
+
+## Escalation rule
+Use the cheap local pass for parsing and standard screens. Ask a stronger vision model only for a difficult target or uncertain OCR. Ask a high-reasoning model only for cross-system recommendations or ambiguous formula/state interpretation. The agent should reason over compact state records, not repeated screenshot pixels.
