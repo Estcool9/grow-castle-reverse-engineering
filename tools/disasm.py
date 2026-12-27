@@ -50,6 +50,8 @@ def main(so, script, *wanted):
                     fmt = {"s": "<f", "d": "<d", "w": "<i", "x": "<q"}.get(reg[0])
                     if at is not None and fmt:
                         note = f"= {struct.unpack_from(fmt, blob, at)[0]}"
+                    elif at is not None and reg[0] == "q":
+                        note = f"= 0x{blob[at:at + 16].hex()}"
                 if ops and ops[0].type == ARM64_OP_REG and ins.mnemonic not in ("adrp", "str", "stp", "cmp"):
                     pages.pop(ops[0].reg, None)
                 print(f"{ins.address:x} {ins.mnemonic} {ins.op_str}" + (f"  ; {note}" if note else ""))
