@@ -6,27 +6,28 @@ Updated: 2026-12-27.
 | Area | State | Where |
 |---|---|---|
 | Package, engine, tables | done | findings/2026-12-27-static-analysis.md |
-| Upgrade prices | done (static); castle and archer checked at level 1 | same |
-| Monster scaling by wave | done (static) | findings/2026-12-27-wave-scaling.md |
-| Castle and archer base stats, gold basis | partial | findings/2026-12-27-systems.md |
-| Unit damage, skills, crits, resistances | partial | same |
-| Wave composition and bosses | partial | same |
-| Persistence and services | overview only | same |
-| Items, orbs, runes, treasures, colonies, dungeons, guild wars, offline rewards | not started | |
-
-## Verified state
-- Game installed in the lab with a fresh profile; clean pre-install snapshot `clean-preinstall` (GC-20261227-002).
-- Branches named `auto/*` are opened as PRs and merged by the owner's n8n once the `verify` check passes.
+| Upgrade prices | done; castle and archer checked in game | same, `tools/costs.py` |
+| Monster scaling by wave | done (static) | findings/2026-12-27-wave-scaling.md, `tools/waves.py` |
+| Normal monsters per wave | done; checked at wave 1 | findings/2026-12-27-wave-count.md, `tools/wavecount.py` |
+| Castle and archer base stats | partial | findings/2026-12-27-systems.md |
+| Unit damage, skills, crits, resistances | partial | findings/2026-12-27-crit-items.md |
+| Bosses, champions, extra monsters | partial | |
+| Time model | overview | findings/2026-12-27-time-and-data.md |
+| Items, orbs, treasures | overview | findings/2026-12-27-crit-items.md |
+| Persistence and services | overview | findings/2026-12-27-systems.md |
+| Colonies, dungeons, guild wars, offline rewards | not started | |
 
 ## Next
-1. Monster count and boss schedule (`MonsterGenerator`, group shapes).
-2. Skill damage by level and the critical hit roll.
-3. Items, orbs, runes, treasures.
-4. In-game checks of wave multipliers.
+1. Skill damage by level (`Skills` fields) and a hero damage calculator.
+2. Boss and champion schedule.
+3. Colonies and offline rewards.
+4. A wave simulator combining `waves.py`, `wavecount.py` and monster base stats.
 
 ## Scope
-Documentation only. No save editing, request forging, or changes to online progress.
+See PROJECT_VISION.md. Nothing targets online progress: no save editing, request forging or account changes.
 
-## Caveats
-- The emulator unit runs with `-no-snapshot-load`: load the snapshot by hand with `adb emu avd snapshot load clean-preinstall`.
-- Check `date` in the guest after a snapshot restore before any timer experiment.
+## Lab
+- Game installed; the fresh profile is at wave 2. Snapshot `clean-preinstall` restores the pre-install state.
+- The emulator unit runs with `-no-snapshot-load`: load the snapshot with `adb emu avd snapshot load clean-preinstall`.
+- Input: `adb shell input swipe x y x y 150` works for taps.
+- Branches named `auto/*` are merged automatically once the `verify` check passes.
