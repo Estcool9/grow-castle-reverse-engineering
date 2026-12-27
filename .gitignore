@@ -1,0 +1,47 @@
+# Original game artifacts and proprietary material
+*.apk
+*.apks
+*.xapk
+*.aab
+*.dex
+*.odex
+*.vdex
+*.oat
+*.so
+*.jar
+*.aar
+*.db
+*.sqlite
+*.sqlite3
+
+# Large/raw analysis output
+/apktool-out/
+/jadx-out/
+/decompiled/
+/ghidra-projects/
+/captures/
+/screenshots-private/
+/raw-logs/
+/artifacts-private/
+*.hprof
+*.pcap
+*.pcapng
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*_secrets.*
+*credentials*
+*token*
+LOCAL_ENVIRONMENT.md
+local/
+private/
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.bak
