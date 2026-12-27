@@ -33,8 +33,9 @@ def inspect(apk, hosts, prefixes):
     r = {"file": apk.name, "sha256": sha256(apk), "bytes": apk.stat().st_size}
     rc, out = run("apksigner", "verify", "--print-certs", "--verbose", str(apk))
     r["signature_verified"] = rc == 0
-    r["cert_sha1"] = sorted(set(re.findall(r"certificate SHA-1 digest: ([0-9a-f]+)", out)))
-    r["cert_sha256"] = sorted(set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]+)", out)))
+    r["cert_sha1"] = sorted(set(re.findall(r"^(?!Source Stamp).*certificate SHA-1 digest: ([0-9a-f]+)", out, re.M)))
+    r["cert_sha256"] = sorted(set(re.findall(r"^(?!Source Stamp).*certificate SHA-256 digest: ([0-9a-f]+)", out, re.M)))
+    r["source_stamp_sha256"] = re.findall(r"^Source Stamp Signer certificate SHA-256 digest: ([0-9a-f]+)", out, re.M)
     r["schemes"] = re.findall(r"Verified using (v[\d.]+) scheme[^:]*: true", out)
     _, badging = run("aapt2", "dump", "badging", str(apk))
     m = re.search(r"package: name='([^']*)' versionCode='([^']*)' versionName='([^']*)'", badging)
