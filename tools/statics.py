@@ -14,7 +14,8 @@ for line in asm.splitlines():
     m = re.match(r'[0-9a-f]+ (\S+) (.*?)(?:  ; = (\S+))?$', line)
     if not m: continue
     op, a, note = m[1], [p.strip() for p in m[2].split(',')], m[3]
-    if note and op == 'ldr': reg[a[0]] = ('lit', float(note))
+    if note and op == 'ldr' and a[0][0] == 'q': reg[a[0]] = ('vec', bytes.fromhex(note[2:]))
+    elif note and op == 'ldr': reg[a[0]] = ('lit', float(note))
     elif op in ('mov', 'fmov') and a[1].startswith('#'): reg[a[0]] = ('lit', float(a[1][1:])) if op == 'fmov' else ('int', imm(a[1]) & 0xffffffffffffffff)
     elif op == 'mov' and a[1] in reg: reg[a[0]] = reg[a[1]]
     elif op == 'fmov' and a[1] in reg:
@@ -22,6 +23,14 @@ for line in asm.splitlines():
     elif op == 'movk':
         sh = imm(a[2].split()[-1]) if len(a) > 2 else 0
         reg[a[0]] = ('int', (reg.get(a[0], ('int', 0))[1] & ~(0xffff << sh)) | (imm(a[1]) << sh))
+    elif op in ('str', 'stur') and a[0][0] == 'q' and reg.get(a[0], ('',))[0] == 'vec':
+        mem = re.search(r'\[x\d+(?:, #(\w+))?\]', m[2])
+        off = int(mem[1], 0) if mem and mem[1] else 0
+        for o, (t, name) in fields.items():
+            if off <= o < off + 16:
+                fmt = {'double': '<d', 'float': '<f', 'long': '<q'}.get(t, '<i')
+                val = struct.unpack_from(fmt, reg[a[0]][1], o - off)[0]
+                out[o] = (name, round(val, 6) if isinstance(val, float) else val)
     elif op in ('str', 'stp'):
         mem = re.search(r'\[(x\d+)(?:, #(\w+))?\]', m[2])
         if not mem: continue
