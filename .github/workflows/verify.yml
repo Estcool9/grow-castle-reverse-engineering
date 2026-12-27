@@ -1,0 +1,16 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripts compile
+        run: python3 -m py_compile tools/*.py
+      - name: No game files, dumps or binaries
+        run: |
+          bad=$(git ls-files | grep -Ei '\.(apk|xapk|apks|dex|so|dll|dat|unity3d|assets|db|zip|png|jpe?g)$|(^|/)(dump\.cs|script\.json|stringliteral\.json)$' || true)
+          big=$(git ls-files -z | xargs -0 -r find -size +200k)
+          if [ -n "$bad$big" ]; then echo "forbidden: $bad $big"; exit 1; fi
