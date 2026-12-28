@@ -1,4 +1,3 @@
-
 # Research roadmap — full reverse engineering and experimental tooling
 
 This roadmap is intentionally broad. Follow evidence; update priorities as understanding improves. The ambition is near-complete coverage of observable game behavior, not an unsupported claim that inaccessible server internals can be reconstructed.
@@ -35,9 +34,17 @@ Implement independent wave/combat/economy simulation, cost calculators, investme
 Build a local UI or client prototype on our own data model: compact stats, search/filter, build compare, formula inspection, faster navigation and optional local speed control. Start with synthetic/offline state. Connect to official services only where expressly authorized.
 **Exit:** useful independent client/sandbox without copying proprietary assets or changing live accounts.
 
-## Phase 8 — owner account companion
-Use CT144 after verifying MCPHub ACL/authentication, firewall scope, ADB isolation and redroid compatibility. Read semantic elements first; parse state locally; use OCR/vision locally only where needed; return compact JSON/diffs. Keep real-account mode read-only by default and any one-off reversible formation action explicitly confirmed.
-**Exit:** repeatable account snapshot and objective-specific advice, with no unattended play.
+## Phase 8 — owner account companion and full-profile import
+Keep the account companion read-only by default. The preferred no-screenshot path is:
+1. Owner completes cloud Save/Load and any email one-time PIN **inside the legitimate Grow Castle client** on a supported device.
+2. A trusted local device bridge reads the resulting app-private save using a strictly read-only parser; it never sends credentials, PINs or cloud tokens to the website.
+3. The bridge sends a versioned, sanitized JSON profile to the authenticated website.
+4. The website shows progression, economy, roster, decks, equipment, items, runes, skills and passive-tree data, plus a timestamp and import source.
+5. The user confirms the preview before the profile is stored or analysed.
+
+Do not treat an email address alone as authentication. Do not build a web-side email/PIN relay, impersonate the production client, bypass installation/device-integrity checks or call undocumented private cloud endpoints. A supported official account-data API from RAON would be the only basis for a direct server-side connector.
+
+Exit: non-empty advanced profile parsed without screenshots and checked against the official client, with isolated user sessions and no write-back to game/cloud state. The private reader/schema and real account data remain out of the public repo.
 
 ## Phase 9 — versions and long-term coverage
 Diff new versions at metadata, schema, class-signature, resource and native-library levels. Re-run only affected tests. Maintain a matrix for all systems: inventoried, traced, tables extracted, behavior/formula understood, edge cases tested, runtime checked, simulator available and server-side unknowns bounded.
