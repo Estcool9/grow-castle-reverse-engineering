@@ -1,5 +1,7 @@
 # Local account import companion
 
+> **Production availability:** the public site at [growcastle.est1.dev](https://growcastle.est1.dev/) is still running the legacy website build as of 2026-12-28. Its profile, token and companion-import API routes return 404. This guide documents the companion and a tested development API contract; it is **not yet a live production workflow**. Do not create a token or send an import until a companion-enabled site release has been deployed and verified. See [WEBSITE_DEPLOYMENT.md](WEBSITE_DEPLOYMENT.md).
+
 ## What this does
 
 The companion reads a save file that the owner already has legitimate local access to, calls the private local parser installed outside this repository, and sends a small versioned JSON profile to the website.
@@ -116,7 +118,7 @@ The following have **not** been validated by this code change:
 
 - Any live player account or real Grow Castle email/PIN flow.
 - A working official-client cloud sync on the target device.
-- ADB read permission for the app-private save on CT144 or another official installation.
+- ADB read permission for the app-private save on the owner-controlled Android device or another official installation.
 - A non-empty advanced profile compared field-by-field with the official game UI.
 - The interpretation or completeness of every parser field on current game versions.
 

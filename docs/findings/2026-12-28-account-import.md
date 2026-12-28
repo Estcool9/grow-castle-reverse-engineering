@@ -88,6 +88,15 @@ A first end-to-end software path is now implemented without pretending to solve 
 
 Validation completed: private site tests cover the import endpoint, synthetic complete/empty/partial profiles, two-user isolation, replay rejection, repeat sync without duplicate profile records, persistence across site login, deletion and error paths. Companion tests cover JSON shape, large integers, URL/path validation, read-only local file use, temp-file permissions, parser errors and truthful network failure reporting.
 
-Not validated: no real player account was accessed; no official-client cloud LOAD/PIN was performed; no target Android device/CT144 was connected; no app-private file read permission was demonstrated; no advanced account's parsed values were compared against the in-game UI. The test only establishes the website/companion transport and synthetic data model.
+Not validated: no real player account was accessed; no official-client cloud LOAD/PIN was performed; no target Android device was connected; no app-private file read permission was demonstrated; no advanced account's parsed values were compared against the in-game UI. The test only establishes the website/companion transport and synthetic data model.
 
 Deployment note: the host's old systemd unit referenced an unavailable path and no Grow Castle web service was installed. A loopback-only test instance may be used for validation; production deployment requires an identified host, an HTTPS reverse proxy/origin and appropriately protected data storage. Do not expose ADB or the local companion endpoint publicly.
+
+
+## Production website reconciliation — 2026-12-28
+
+The public site is [https://growcastle.est1.dev/](https://growcastle.est1.dev/). A live read-only check on 2026-12-28 found HTTP 200 for GET /, HEAD / returns 404, and GET /api/me reports a configured site password and an unauthenticated caller. The legacy POST /api/save-file, /api/screenshot and /api/live routes are present behind site authentication (unauthenticated requests return 401).
+
+The live production API does **not** contain the profile/token/companion-import routes implemented in the private development copy and documented by the companion branch: GET /api/profile, POST /api/companion-token, and POST /api/companion-import all return 404. Production is therefore not the companion-enabled build. No production login or player import was attempted. The live UI source exposes a site password, nickname/season lookup, screenshot upload and local save-file upload; no game email or PIN field is present.
+
+Hosting was separately checked on the actual Proxmox LXC hosts and in NPM's read-only SQLite metadata. The public deployment is a systemd-managed Node website behind Nginx Proxy Manager/OpenResty; it is not a Coolify application and the deployed app directory is not a Git checkout. See the sanitized [WEBSITE_DEPLOYMENT.md](../WEBSITE_DEPLOYMENT.md) for the public architecture and the private Obsidian project/homelab notes for internal evidence. The original source-sync procedure is not present in the deployed directory, so no production update was made.

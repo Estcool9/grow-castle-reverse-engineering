@@ -3,7 +3,7 @@
 This roadmap is intentionally broad. Follow evidence; update priorities as understanding improves. The ambition is near-complete coverage of observable game behavior, not an unsupported claim that inaccessible server internals can be reconstructed.
 
 ## Phase 0 — reproducible artifacts and safe lab
-Identify exact package/build/signer/hash, split layout, Android image, ABI and toolchain. Preserve original artifacts and a disposable test profile. Keep CT107 (analysis) separate from CT144 (account UI observation).
+Identify exact package/build/signer/hash, split layout, Android image, ABI and toolchain. Preserve original artifacts and a disposable test profile. Keep the static-analysis environment separate from the owner-controlled account-observation device.
 **Exit:** reproducible artifact inventory and isolated test baseline.
 
 ## Phase 1 — client and data architecture
@@ -30,9 +30,9 @@ Trace simulation time, scaled/unscaled time, coroutine waits, timers, fixed-step
 Implement independent wave/combat/economy simulation, cost calculators, investment planner and multi-objective roster optimizer. Version models and tables; include tests and compare predictions to observed results.
 **Exit:** deterministic, testable research tools with known limitations.
 
-## Phase 7 — custom client and sandbox
-Build a local UI or client prototype on our own data model: compact stats, search/filter, build compare, formula inspection, faster navigation and optional local speed control. Start with synthetic/offline state. Connect to official services only where expressly authorized.
-**Exit:** useful independent client/sandbox without copying proprietary assets or changing live accounts.
+## Phase 7 — advice website and sandbox
+The project has a public website at [growcastle.est1.dev](https://growcastle.est1.dev/). It provides a way to consult/enter player stats, get upgrade advice and use the import methods currently deployed (site login, manual values, screenshot reader, local save-file upload and season lookup). Production hosting and the verified legacy feature set are recorded in [WEBSITE_DEPLOYMENT.md](WEBSITE_DEPLOYMENT.md). The newer companion-aware profile import is a separate development feature and is not deployed to production.
+**Exit:** maintainable public site with a reproducible deployment procedure, safe authentication/data isolation and verified desktop/mobile behavior.
 
 ## Phase 8 — owner account companion and full-profile import
 
@@ -43,7 +43,7 @@ Keep the account companion read-only by default. The target architecture is:
 4. The website stores one latest snapshot per website user, reports schema/game/extraction/sync versions and per-category availability, refreshes the UI, and permits per-user deletion.
 5. The user can retry a sync to update the same profile revision. Existing save-file and screenshot imports remain fallback paths.
 
-Implementation state (2026-12-28): synthetic companion → site import, user isolation, one-time token handling, repeated sync, large integer preservation, partial/null semantics, persistence and per-user deletion are implemented and covered by tests. See [the companion guide](account-import-companion.md).
+Implementation state (2026-12-28): the public GitHub branch contains a local companion CLI and 14 synthetic tests. A private development copy of the site server/UI also passed 10 synthetic HTTP tests and a local companion end-to-end import. **These import endpoints/UI are not in the public production service yet**; the production site currently returns 404 for the profile/token/import endpoints. See [the companion guide](account-import-companion.md) and [production deployment audit](WEBSITE_DEPLOYMENT.md).
 
 Do not treat an email address alone as authentication. Do not build a web-side email/PIN relay, impersonate the production client, bypass installation/device-integrity checks or call undocumented private cloud endpoints. A supported official account-data API from RAON would be the only basis for a direct server-side connector.
 
