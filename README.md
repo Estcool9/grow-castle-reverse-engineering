@@ -4,18 +4,20 @@ An unofficial, evidence-driven study of Grow Castle as a complete system: gamepl
 
 **Not affiliated with or endorsed by RAON GAMES.** This project does not distribute the game, APKs, assets, decompiled source, credentials, save files or other proprietary materials.
 
+## Live website
+
+The companion/advice website is available at **[growcastle.est1.dev](https://growcastle.est1.dev/)**. It is hosted separately on the project maintainer's self-managed homelab; it is not served by GitHub Pages. See [the sanitized deployment overview](docs/WEBSITE_DEPLOYMENT.md).
+
 ## Principles
 - Analyze an identified app build and record its package, version, signing identity and SHA-256.
 - Separate direct observations, calculations, inferences and hypotheses.
 - Prefer reproducible experiments and local analysis tools over speculation.
-- Preserve original artifacts; keep raw binaries and verbose logs outside this public repository.
+- Preserve original artifacts; keep raw binaries and verbose logs outside the public repository.
 - Never experiment on a production account or another player's data.
 - Do not tamper with paid currency, purchase receipts, rankings, guilds or live services.
 
 ## Starting status
-The Android test environment boots and ADB sees an emulator. REA CLI can enumerate that device. **Grow Castle is not yet installed or analyzed.** The first milestone is to obtain a legitimate, verifiable app artifact, identify its signer and split layout, then perform a static inventory.
-
-Version 1.51.12 / code 459 (December 2026) was previously seen in public release trackers. Treat it as a lead, not a verified artifact; check Google Play before use.
+A local Grow Castle build 1.51.12 / version code 459 was installed and analyzed in the isolated CT107 research environment in December 2026. Findings are recorded under `docs/findings/`. This is the analyzed artifact version, not a guarantee that it remains the latest release; verify the store listing before any new acquisition or runtime test.
 
 ## Start here
 1. Read CLAUDE.md.
@@ -35,6 +37,7 @@ Publish methods, sanitized findings, original scripts and reproducible documenta
 - docs/ROADMAP.md — staged plan and exit criteria.
 - docs/EVIDENCE_STANDARD.md — evidence and confidence conventions.
 - docs/INFRASTRUCTURE_REVIEW.md — sanitized environment assessment.
+- docs/WEBSITE_DEPLOYMENT.md — public site URL and sanitized hosting/deployment architecture.
 - docs/RESEARCH_BACKLOG.md — initial investigations.
 - docs/CLAUDE_PROMPT_FR.md — copy/paste project kickoff.
 - docs/MODEL_AND_TOKEN_BUDGET.md — model routing and cost-aware workflow.
