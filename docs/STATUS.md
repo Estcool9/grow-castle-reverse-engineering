@@ -2,27 +2,26 @@
 
 Updated: 2026-12-28.
 
-## Coverage
+## Coverage, by roadmap phase
 | Area | State | Where |
 |---|---|---|
-| Package, engine, tables | done | findings/2026-12-27-static-analysis.md |
-| Upgrade prices | done; castle and archer checked in game | same, `tools/costs.py` |
-| Monster scaling by wave | done (static) | findings/2026-12-27-wave-scaling.md, `tools/waves.py` |
-| Wave contents (normal, extra, champion, boss) | done (static); checked at wave 1 | findings/2026-12-27-wave-count.md, 2026-12-28-wave-schedule.md |
-| Offline wave totals (HP, gold, EXP) | first version, no bonuses | `tools/sim.py` |
-| Unit base damage and DPS | base values only | findings/2026-12-28-damage-events.md, `tools/dps.py` |
-| Skill value, duration, MP | done (static) | findings/2026-12-28-skills-colonies-gear.md, `tools/skills.py` |
-| Colonies | gold formula; workers unverified | same |
-| Damage bonuses, crits, gear, resistances | partial | findings/2026-12-27-crit-items.md, 2026-12-28-*.md |
-| Drops and dungeons | overview; drop loop re-checked | findings/2026-12-28-drops-dungeons-attack.md |
-| Passive tree, EXP, season, guild and special maps | overview, unverified | findings/2026-12-28-archers-passive-modes.md, damage-events.md |
-| Time model, persistence, services | overview | findings/2026-12-27-*.md |
+| 0-1: package, engine, tables, manifest | done | findings/2026-12-27-static-analysis.md, 2026-12-28-manifest.md |
+| 3: upgrade prices | done; castle and archer checked in game | `tools/costs.py` |
+| 3: monster scaling and wave contents | done (static); checked at wave 1 | `tools/waves.py`, `wavecount.py` |
+| 3: unit base damage, bonus stacking | partial | findings/2026-12-28-damage-events.md, bonus-stacking.md |
+| 3: skills, colonies, drops, dungeons | partial | findings/2026-12-28-*.md |
+| 2: passive tree, EXP, season, guild, special maps | overview, unverified | findings/2026-12-28-archers-passive-modes.md |
+| 4: persistence and services | overview | findings/2026-12-27-systems.md |
+| 5: time model and speed button | overview; no local experiment | findings/2026-12-28-game-speed.md |
+| 6: simulator and optimizer | first versions, base values only | `tools/sim.py`, `dps.py`, `plan.py`, `skills.py` |
+| 7: custom client | not started | |
+| 9: version diffing | not started | |
 
 ## Next
-1. How items, passive tree and treasures stack into final damage, so `dps.py` can take bonuses.
-2. Skill damage in `dps.py`.
-3. Arrows per shot, number of town archers, passive wave-point table, EXP parameters.
-4. Check boss at wave 5 and `sim.py` gold in game (blocked, see Lab).
+1. Skill damage and attack-speed bonuses in `dps.py` and `plan.py`.
+2. Arrows per shot, number of town archers, passive wave-point table, EXP parameters.
+3. Check boss at wave 5 and `sim.py` gold in game (blocked, see Lab).
+4. A small local web page over the tools (first step of phase 7).
 
 ## Scope
 See PROJECT_VISION.md. Nothing targets online progress: no save editing, request forging or account changes.
@@ -32,4 +31,5 @@ See PROJECT_VISION.md. Nothing targets online progress: no save editing, request
 - The emulator unit runs with `-no-snapshot-load`: load the snapshot with `adb emu avd snapshot load clean-preinstall`.
 - Wave 2 stops after one kill behind a dimmed tutorial overlay; a person watching the screen should clear it.
 - The terminal host has 2 GB RAM: run one disassembly job at a time.
+- The local model is useful for a second reading, but has been wrong about branches twice: check it.
 - Branches named `auto/*` are merged automatically once the `verify` check passes.
