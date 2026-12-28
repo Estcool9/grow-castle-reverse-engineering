@@ -14,16 +14,18 @@ Updated: 2026-12-28.
 | 4: persistence and services | overview | findings/2026-12-27-systems.md |
 | 5: time model and speed button | overview; no local experiment | findings/2026-12-28-game-speed.md |
 | 6: simulator and optimizer | first versions, base values only | `tools/sim.py`, `dps.py`, `plan.py`, `skills.py` |
-| 7: advice website | first local version | private deployment; design findings in docs |
-| 8: screenshot-free account import | parser prototype exists; cloud/device bridge unverified | [account import assessment](findings/2026-12-28-account-import.md) |
+| 7: advice website | deployed public, password-protected | [website deployment overview](WEBSITE_DEPLOYMENT.md); private runtime |
+| 8: screenshot-free account import | parser/companion prototype; official-client/device bridge and advanced-profile validation still outstanding | [account import assessment](findings/2026-12-28-account-import.md) |
 | 9: version diffing | not started | |
 
 ## Website and account-import status
-- The private website currently supports manual state, optional screenshot reading, local save-file reading and a nickname lookup for current-season wave.
+- Public website: [https://growcastle.est1.dev/](https://growcastle.est1.dev/). It is deployed on a maintainer-operated homelab, fronted by Cloudflare DNS and Nginx Proxy Manager/OpenResty; see [WEBSITE_DEPLOYMENT.md](WEBSITE_DEPLOYMENT.md) for a sanitized architecture and validation notes.
+- The deployed site has its own password, separate from a Grow Castle account. The application runtime, private parser and account samples are not published in this repository.
+- The site currently supports manual state, optional screenshot reading, local save-file reading and a nickname lookup for current-season wave. Do not describe the nickname API as a full account export.
 - The nickname-based public API returns season wave/time samples, not the complete account profile. Unit levels used by the tracker are stored locally by the tracker.
 - A private, read-only local-save parser has been tested on a fresh lab profile. It can produce more than screenshot parsing (progression, units/decks, gear, items, runes, skills, passive tree, workers and colonies). A complete advanced account has not yet been validated; some fresh-profile values were empty.
-- No email-based game account connector exists. Player reports describe a one-time email PIN in the game's own Save/Load flow, but this is not a public developer API.
-- Email alone must never authorize access to private player data. The recommended path is official in-game cloud load, followed by a local read-only device bridge and structured JSON transfer; no screenshots or OCR needed.
+- No direct email-based game account connector exists. Player reports describe a one-time email PIN in the game's own Save/Load flow, but this is not a public developer API.
+- Email alone must never authorize access to private player data. The intended path is official in-game cloud load, followed by a local read-only device bridge and structured JSON transfer; no screenshots or OCR needed.
 - The rooted sideloaded lab emulator was rejected by the game with a store-installation warning. Do not bypass it. A supported official-client device path is still required.
 - The private parser/schema and account samples stay out of public GitHub.
 
@@ -31,7 +33,7 @@ Updated: 2026-12-28.
 1. Confirm official email/OTP cloud LOAD on a supported installation, with the owner entering the PIN inside the official game.
 2. Prove a safe local device bridge can read the loaded app-private save without bypassing installation/integrity checks.
 3. Validate the private reader against a non-empty advanced profile and compare parsed values with the game UI.
-4. Add authenticated local JSON import and user/session isolation to the website; make it the primary onboarding path.
+4. Validate the local companion/import path against the deployed site and enforce user/session isolation.
 5. Keep screenshots optional only as a fallback for unsupported devices.
 6. Continue combat model and simulator validation: skill damage, attack speed, arrows per shot, wave points and in-game boss/gold tests.
 
