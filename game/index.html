@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remparts</title>
+<style>
+body{margin:0;background:#12161d;color:#eee;font:14px system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:8px}
+canvas{width:100%;border-radius:10px;display:block}
+button,select,textarea{font:inherit;background:#2a3343;color:inherit;border:1px solid #48546c;border-radius:8px;padding:8px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.row>button{flex:1;min-width:110px}
+.card{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #2a3343;padding:6px 0}
+.card b{flex:1;min-width:150px}small{opacity:.7}textarea{width:100%;box-sizing:border-box}
+[aria-selected=true]{border-color:#e8c15a}
+</style>
+<main>
+<div id="top" aria-live="polite"></div>
+<canvas id="c" width="640" height="300" role="img" aria-label="Les ennemis avancent vers le rempart"></canvas>
+<div class="row" id="skills"></div>
+<div class="row"><button id="go">Lancer la vague</button><button id="speed">Vitesse x1</button><button id="auto">Auto : non</button></div>
+<div class="row" role="tablist">
+  <button role="tab" data-tab="heroes" aria-selected="true">Héros</button>
+  <button role="tab" data-tab="buildings">Bâtiments</button>
+  <button role="tab" data-tab="items">Objets</button>
+  <button role="tab" data-tab="save">Sauvegarde</button>
+</div>
+<div id="panel"></div>
+</main>
+<script src="content.js"></script><script src="core.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), ctx = $("c").getContext("2d"), C = CONTENT, KEY = "remparts";
+let s = GAME.fresh(), wave = null, speed = 1, auto = false, tab = "heroes", last = 0, note = "", dirty = true;
+try { s = GAME.load(localStorage.getItem(KEY)); } catch (e) { /* first run or storage blocked */ }
+const fmt = n => n < 1e6 ? Math.floor(n).toLocaleString("fr-FR") : n.toExponential(2);
+
+const local = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+// shortcut: newest save wins; add a per-device merge if two devices are ever played at once
+async function push() {
+  try { await fetch("save", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(s)}); }
+  catch (e) { /* offline or no server: local save remains */ }
+}
+function save() { s.t = Date.now(); local(); push(); dirty = true; }
+async function pull() {
+  try {
+    const r = await fetch("save", {cache: "no-store"});
+    if (!r.ok) return;
+    const other = GAME.load(await r.text());
+    if (other.t > s.t && !wave) { s = other; local(); dirty = true; note = "Partie synchronisée."; }
+  } catch (e) { /* no server */ }
+}
+
+function start() {
+  if (wave) return;
+  wave = GAME.startWave(s);
+  note = ""; dirty = true;
+}
+
+function el(tag, text, onclick, disabled) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (onclick) e.onclick = () => { onclick(); save(); };
+  if (disabled) e.disabled = true;
+  return e;
+}
+// affordability is refreshed every frame in hud(), so rebuilding the list is not needed
+function buy(label, cost, action) {
+  const b = el("button", label, action, s.gold < cost);
+  b.dataset.cost = cost;
+  return b;
+}
+function card(title, ...rest) {
+  const d = el("div", ""); d.className = "card";
+  d.append(el("b", title), ...rest);
+  return d;
+}
+
+function panel() {
+  dirty = false;
+  const rows = [];
+  if (tab === "heroes") for (const [id, def] of Object.entries(C.heroes)) {
+    const h = s.heroes[id], cost = h ? GAME.heroCost(id, h.level) : def.cost;
+    const st = h && GAME.heroStats(s, id);
+    rows.push(card(def.name + (h ? ` · niv. ${h.level}` : ""),
+      el("small", st ? `${fmt(st.dmg)} dégâts / ${st.every.toFixed(2)} s` : "à recruter"),
+      buy(`${h ? "Améliorer" : "Recruter"} ${fmt(cost)}`, cost, () => GAME.upgradeHero(s, id))));
+  }
+  if (tab === "buildings") for (const [id, def] of Object.entries(C.buildings)) {
+    const cost = GAME.buildingCost(id, s.buildings[id]);
+    rows.push(card(`${def.name} · niv. ${s.buildings[id]}`, el("small", def.info),
+      buy(`Construire ${fmt(cost)}`, cost, () => GAME.build(s, id))));
+  }
+  if (tab === "items") {
+    if (!s.items.length) rows.push(el("p", "Un objet tombe toutes les 5 vagues."));
+    for (const it of s.items) {
+      const def = C.items[it.kind], pick = document.createElement("select");
+      pick.setAttribute("aria-label", "Porteur de " + def.name);
+      pick.add(new Option("personne", ""));
+      for (const id of Object.keys(s.heroes)) pick.add(new Option(C.heroes[id].name, id, false, s.heroes[id][def.slot] === it.id));
+      pick.onchange = () => {
+        if (pick.value) GAME.equip(s, it.id, pick.value);
+        else for (const h of Object.values(s.heroes)) if (h[def.slot] === it.id) h[def.slot] = null;
+        save();
+      };
+      rows.push(card(`${def.name} ${C.rarities[it.rarity].name}`,
+        el("small", `+${Math.round(100 * GAME.itemBonus(s, it))} % ${def.stat === "dmg" ? "dégâts" : "vitesse"}`), pick));
+    }
+  }
+  if (tab === "save") {
+    const code = document.createElement("textarea");
+    code.rows = 4; code.setAttribute("aria-label", "Code de sauvegarde"); code.value = JSON.stringify(s);
+    const imp = el("button", "Charger ce code");
+    imp.onclick = () => {
+      try { s = GAME.load(code.value); wave = null; save(); note = "Sauvegarde chargée."; }
+      catch (e) { note = "Code invalide."; }
+    };
+    rows.push(el("p", "Avec server.py la synchro est automatique. Sinon, copie ce code sur l'autre appareil."), code, imp);
+  }
+  $("panel").replaceChildren(...rows);
+}
+
+for (const [id, k] of Object.entries(C.skills)) {
+  const b = el("button", k.name);
+  b.id = "k-" + id; b.title = k.info;
+  b.onclick = () => wave && GAME.cast(s, wave, id);
+  $("skills").append(b);
+}
+
+function body(x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, size, 0, 7); ctx.fill();
+  ctx.fillStyle = "#111";
+  ctx.fillRect(x - size / 2, y - size / 3, 2, 2); ctx.fillRect(x, y - size / 3, 2, 2);
+}
+const heroPos = i => [40 + (i % 2) * 40, 90 + Math.floor(i / 2) * 62];
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, "#26324a"); g.addColorStop(.3, "#3b4a5e"); g.addColorStop(.31, "#3f5a3a"); g.addColorStop(1, "#2c4029");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 300);
+  ctx.fillStyle = "#7d879c"; ctx.fillRect(14, 60, 100, 232);
+  for (let i = 0; i < 4; i++) ctx.fillRect(14 + i * 28, 46, 16, 14);
+  Object.keys(s.heroes).forEach((id, i) => {
+    const [x, y] = heroPos(i);
+    ctx.fillStyle = C.heroes[id].color; ctx.fillRect(x - 7, y, 14, 18);
+    body(x, y - 5, 8, "#f0d2b0");
+  });
+  if (!wave) return;
+  for (const p of wave.shots) {
+    const [x, y] = heroPos(p.from);
+    ctx.strokeStyle = p.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    if (p.splash) { ctx.beginPath(); ctx.arc(p.x, p.y, p.splash / 2, 0, 7); ctx.stroke(); }
+  }
+  for (const e of wave.enemies) {
+    if (e.x > 660) continue;
+    const def = C.enemies[e.kind];
+    body(e.x, e.y, def.size, e.frozen > 0 ? "#bfe9ff" : def.color);
+    ctx.fillStyle = "#e05050"; ctx.fillRect(e.x - def.size, e.y - def.size - 6, 2 * def.size * Math.max(0, e.hp) / e.max, 3);
+  }
+}
+
+function hud() {
+  const hp = wave ? Math.max(0, wave.hp) : GAME.castleHp(s);
+  $("top").textContent = `Vague ${s.wave} (record ${s.best}) · Or ${fmt(s.gold)} · PV ${fmt(hp)}` +
+    (wave ? ` · Mana ${Math.floor(wave.mana)}` : "") + (note ? ` · ${note}` : "");
+  for (const [id, k] of Object.entries(C.skills)) {
+    const wait = wave ? Math.ceil(wave.cooldowns[id] || 0) : 0;
+    $("k-" + id).textContent = wait > 0 ? `${k.name} (${wait})` : `${k.name} · ${k.mana}`;
+    $("k-" + id).disabled = !wave || wait > 0 || wave.mana < k.mana;
+  }
+  $("go").disabled = !!wave;
+  for (const b of document.querySelectorAll("[data-cost]")) b.disabled = s.gold < Number(b.dataset.cost);
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  for (let i = 0; i < speed && wave; i++) {
+    GAME.step(s, wave, dt);
+    if (wave.result) {
+      note = wave.result === "lost" ? "Rempart détruit : améliore et recommence." : "";
+      if (wave.result === "lost") auto = false;
+      wave = null; save(); $("auto").textContent = "Auto : " + (auto ? "oui" : "non");
+      if (auto) start();
+    }
+  }
+  if (dirty) panel();
+  hud(); draw();
+  requestAnimationFrame(frame);
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; dirty = true;
+  document.querySelectorAll("[data-tab]").forEach(o => o.setAttribute("aria-selected", o === b));
+});
+$("go").onclick = start;
+$("speed").onclick = () => { speed = speed === 4 ? 1 : speed * 2; $("speed").textContent = "Vitesse x" + speed; };
+$("auto").onclick = () => { auto = !auto; $("auto").textContent = "Auto : " + (auto ? "oui" : "non"); if (auto) start(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+pull();
+requestAnimationFrame(frame);
+</script>
+</html>
