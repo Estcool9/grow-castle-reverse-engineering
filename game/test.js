@@ -33,6 +33,14 @@ function play(s, waves) {
   return {lost, seconds};
 }
 
+// a ground-only hero never touches a flyer
+const g = G.fresh();
+g.heroes = {borin: {level: 1, weapon: null, charm: null}};
+const gw = G.startWave(g, random);
+gw.enemies = [{kind: "bat", x: 300, y: 50, hp: 5, max: 5, frozen: 0, slow: 0, poison: 0}];
+G.step(g, gw, 0.05);
+assert.equal(gw.enemies[0].hp, 5);
+
 const s = G.fresh();
 const r = play(s, 150);
 console.log(`bot: wave ${s.wave}, ${r.lost} defeats, ${(r.seconds / 60).toFixed(1)} min of game time, ${Object.keys(s.heroes).length} heroes`);
