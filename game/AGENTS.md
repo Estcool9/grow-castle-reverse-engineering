@@ -18,8 +18,9 @@ The save file is `save.json` next to the server; do not commit it.
 Rules to keep: `core.js` stays free of DOM and clock; every new save field is validated in `load`; run the test
 after touching a number, it prints waves, defeats and game time (now about 150 waves in two to three hours).
 
-Effects: a new hero or enemy only needs a line in `content.js`. A new skill or building also needs its effect in
-`core.js` (`cast`, or the formulas near the top). An enemy with `from: Infinity` only appears as a boss.
+Effects: a new hero or enemy only needs a line in `content.js` (`flies` on an enemy, `ground` on a hero that
+cannot hit flyers). A new skill or building also needs its effect in `core.js` (`cast`, or the formulas near
+the top). An enemy with `from: Infinity` only appears as a boss.
 
-Next ideas, none built: more than one enemy lane, flying enemies, hero skills, crafting, installable app
-(needs HTTPS), sound, a settings screen, offline earnings.
+Next ideas, none built: more than one enemy lane, hero skills, crafting, installable app (needs HTTPS), sound,
+a settings screen, offline earnings.

@@ -61,7 +61,7 @@ function spawnList(wave, random) {
 }
 function enemy(kind, wave, x, random) {
   const e = C.enemies[kind], hp = e.hp * scale(wave);
-  return {kind, x, y: 110 + random() * 160, hp, max: hp, frozen: 0, slow: 0, poison: 0};
+  return {kind, x, y: e.flies ? 40 + random() * 50 : 110 + random() * 160, hp, max: hp, frozen: 0, slow: 0, poison: 0};
 }
 
 function startWave(s, random = Math.random) {
@@ -113,11 +113,12 @@ function step(s, w, dt) {
     w.timers[id] = (w.timers[id] || 0) - dt * (w.rally > 0 ? 2 : 1);
     if (w.timers[id] > 0) return;
     let target = null;
-    for (const e of w.enemies) if (e.hp > 0 && e.x < FIELD.width && (!target || e.x < target.x)) target = e;
+    const def = C.heroes[id], reach = e => !(def.ground && C.enemies[e.kind].flies);
+    for (const e of w.enemies) if (reach(e) && e.hp > 0 && e.x < FIELD.width && (!target || e.x < target.x)) target = e;
     if (!target) return;
-    const def = C.heroes[id], st = heroStats(s, id);
+    const st = heroStats(s, id);
     w.timers[id] = st.every;
-    const hit = def.splash ? w.enemies.filter(e => Math.abs(e.x - target.x) <= def.splash) : [target];
+    const hit = def.splash ? w.enemies.filter(e => reach(e) && Math.abs(e.x - target.x) <= def.splash) : [target];
     for (const e of hit) {
       e.hp -= st.dmg;
       if (def.slow) e.slow = 2;
