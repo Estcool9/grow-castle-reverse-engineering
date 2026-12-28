@@ -11,6 +11,8 @@ jobs:
         run: python3 -m py_compile tools/*.py
       - name: Local companion tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: JavaScript sandbox tests
+        run: node client/test.js
       - name: No game files, dumps or binaries
         run: |
           bad=$(git ls-files | grep -Ei '\.(apk|xapk|apks|dex|so|dll|dat|unity3d|assets|db|zip|png|jpe?g)$|(^|/)(dump\.cs|script\.json|stringliteral\.json)$' || true)
