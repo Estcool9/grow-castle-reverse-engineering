@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Castle sandbox</title>
+<style>
+body{margin:0;background:#14181f;color:#e8e8e8;font:14px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:8px}
+canvas{width:100%;background:#1d2430;border-radius:8px}
+button,textarea{font:inherit;background:#2b3444;color:inherit;border:1px solid #46526a;border-radius:6px;padding:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.row button{flex:1;min-width:120px}
+button:disabled{opacity:.45}textarea{width:100%;box-sizing:border-box}
+</style>
+<main>
+<div id="stats" aria-live="polite"></div>
+<canvas id="c" width="640" height="300" role="img" aria-label="Monsters walking toward the castle"></canvas>
+<div class="row"><button id="castle"></button><button id="archer"></button><button id="hero"></button></div>
+<div class="row"><button id="go">Start wave</button><button id="speed">Speed x1</button><button id="auto">Auto: off</button></div>
+<details><summary>Save / move to another device</summary>
+<textarea id="code" rows="3" aria-label="Save code"></textarea>
+<div class="row"><button id="exp">Copy my save</button><button id="imp">Load this code</button></div></details>
+<p><small>Offline sandbox. Formulas come from our analysis; monster stats and art are placeholders. It is not linked to any game account.</small></p>
+</main>
+<script src="core.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), ctx = $("c").getContext("2d"), KEY = "castle-sandbox";
+let s = GC.fresh(), wave = null, speed = 1, auto = false, last = 0, note = "";
+try { s = GC.load(localStorage.getItem(KEY)); } catch (e) { /* no save yet, or storage blocked */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+const fmt = n => n < 1e6 ? Math.floor(n).toLocaleString() : n.toExponential(2);
+
+function start() {
+  if (wave) return;
+  const m = GC.multipliers(s.wave), P = GC.PLACEHOLDER, n = GC.monsters(s.wave), list = [];
+  for (let i = 0; i < n; i++)
+    list.push({x: 660 + i * 600 / n, y: 90 + (i * 53) % 180, hp: P.monsterHp * m.hp, max: P.monsterHp * m.hp,
+      dmg: P.monsterDamage * m.damage, gold: Math.floor(P.monsterGold * m.gold), r: 7});
+  if (GC.isBoss(s.wave))
+    list.push({x: 1300, y: 170, hp: P.bossHp * m.bossHp, max: P.bossHp * m.bossHp,
+      dmg: 5 * P.monsterDamage * m.damage, gold: 10 * Math.floor(P.monsterGold * m.gold), r: 22});
+  wave = {list, hp: GC.castleHp(s.castle), t: 0, hit: 0};
+  note = "";
+}
+
+function step(dt) {
+  wave.t += dt;
+  for (const m of wave.list) {
+    if (m.x > 110) m.x -= 45 * dt; else wave.hp -= m.dmg * dt;
+  }
+  // shortcut: one shared volley per 0.75 s, excess damage lost; per-unit timers when skills arrive
+  while (wave.t >= GC.ARCHER_INTERVAL && wave.list.length) {
+    wave.t -= GC.ARCHER_INTERVAL;
+    const hits = Array(s.archers).fill(GC.archerHit(s.archer)).concat(GC.heroHit(s.hero));
+    for (const h of hits) {
+      const m = wave.list.reduce((a, b) => (b.x < a.x && b.x < 640 ? b : a));
+      if (m.x >= 640) break;
+      m.hp -= h;
+      if (m.hp <= 0) { s.gold += m.gold; wave.list.splice(wave.list.indexOf(m), 1); }
+      if (!wave.list.length) break;
+    }
+  }
+  if (!wave.list.length) { s.wave++; wave = null; save(); if (auto) start(); }
+  else if (wave.hp <= 0) { wave = null; auto = false; note = "Castle lost. Upgrade and retry."; save(); }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 640, 300);
+  ctx.fillStyle = "#7d879c"; ctx.fillRect(20, 70, 80, 220);
+  for (let i = 0; i < 3; i++) ctx.fillRect(20 + i * 30, 56, 20, 14);
+  ctx.fillStyle = "#e8c15a";
+  for (let i = 0; i < s.archers; i++) ctx.fillRect(84, 90 + i * 28, 10, 14);
+  for (const m of wave ? wave.list : []) {
+    if (m.x > 660) continue;
+    ctx.fillStyle = m.r > 10 ? "#c45c8a" : "#6fcf7a";
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e05050"; ctx.fillRect(m.x - m.r, m.y - m.r - 5, 2 * m.r * m.hp / m.max, 3);
+  }
+  $("stats").textContent = `Wave ${s.wave}${GC.isBoss(s.wave) ? " (boss)" : ""} · Gold ${fmt(s.gold)} · ` +
+    `Castle ${wave ? fmt(Math.max(0, wave.hp)) : fmt(GC.castleHp(s.castle))} HP · ${fmt(GC.dps(s))} dmg/s ${note}`;
+  for (const k of ["castle", "archer", "hero"]) {
+    const cost = GC.price[k](s[k]);
+    $(k).textContent = `${k[0].toUpperCase() + k.slice(1)} L${s[k]} → ${fmt(cost)}`;
+    $(k).disabled = s.gold < cost;
+  }
+  $("go").disabled = !!wave;
+}
+
+function frame(now) {
+  let dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  for (let i = 0; i < speed && wave; i++) step(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+for (const k of ["castle", "archer", "hero"]) $(k).onclick = () => { if (GC.upgrade(s, k)) save(); };
+$("go").onclick = start;
+$("speed").onclick = () => { speed = speed % 4 + 1; $("speed").textContent = "Speed x" + speed; };
+$("auto").onclick = () => { auto = !auto; $("auto").textContent = "Auto: " + (auto ? "on" : "off"); if (auto) start(); };
+$("exp").onclick = () => {
+  $("code").value = JSON.stringify(s); $("code").select();
+  navigator.clipboard?.writeText($("code").value).catch(() => {});
+};
+$("imp").onclick = () => {
+  try { s = GC.load($("code").value); wave = null; save(); note = "Save loaded."; }
+  catch (e) { note = "Invalid save code."; }
+};
+requestAnimationFrame(frame);
+</script>
