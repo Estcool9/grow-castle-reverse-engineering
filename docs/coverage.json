@@ -1,0 +1,21 @@
+{
+  "states": ["inventoried", "traced", "tables", "formulas", "edge_cases", "version", "runtime_checked", "tool", "server_bounded"],
+  "note": "One score per state, in order: 0 none, 0.5 partial, 1 done. Raise a score only with a finding that shows it.",
+  "subsystems": {
+    "Android and Unity client":   [1,   0.5, 1,   0.5, 0,   1, 0.5, 0.5, 0],
+    "Data tables":                [1,   0.5, 1,   0.5, 0,   1, 0,   1,   0],
+    "Waves and monsters":         [1,   1,   1,   1,   0.5, 1, 0.5, 1,   0.5],
+    "Combat and units":           [1,   0.5, 1,   0.5, 0,   1, 0,   0.5, 0],
+    "Items and treasures":        [1,   0.5, 0.5, 0.5, 0,   1, 0,   0,   0.5],
+    "Economy":                    [1,   0.5, 0.5, 0.5, 0,   1, 0.5, 1,   0],
+    "Dungeons, colonies, guilds": [1,   0.5, 0.5, 0.5, 0,   1, 0,   0,   0.5],
+    "Passive tree and EXP":       [1,   0.5, 0.5, 0.5, 0,   1, 0,   0,   0],
+    "Saves and cloud":            [1,   0.5, 0,   0,   0,   1, 0,   0,   0.5],
+    "Network boundary":           [1,   0.5, 0,   0,   0,   1, 0,   0,   0.5],
+    "Interface":                  [0.5, 0,   0,   0,   0,   1, 0,   0,   0],
+    "Time and speed":             [1,   0.5, 0,   0.5, 0,   1, 0,   0,   0.5],
+    "Simulator and optimizer":    [1,   0.5, 1,   0.5, 0,   1, 0,   0.5, 0],
+    "Account reader":             [1,   0,   0,   0,   0,   0, 0,   0.5, 0],
+    "Custom client":              [0,   0,   0,   0,   0,   0, 0,   0,   0]
+  }
+}
