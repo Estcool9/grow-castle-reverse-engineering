@@ -14,20 +14,32 @@ Updated: 2026-12-28.
 | 4: persistence and services | overview | findings/2026-12-27-systems.md |
 | 5: time model and speed button | overview; no local experiment | findings/2026-12-28-game-speed.md |
 | 6: simulator and optimizer | first versions, base values only | `tools/sim.py`, `dps.py`, `plan.py`, `skills.py` |
-| 7: custom client | not started | |
+| 7: advice website | first local version | private deployment; design findings in docs |
+| 8: screenshot-free account import | parser prototype exists; cloud/device bridge unverified | [account import assessment](findings/2026-12-28-account-import.md) |
 | 9: version diffing | not started | |
 
+## Website and account-import status
+- The private website currently supports manual state, optional screenshot reading, local save-file reading and a nickname lookup for current-season wave.
+- The nickname-based public API returns season wave/time samples, not the complete account profile. Unit levels used by the tracker are stored locally by the tracker.
+- A private, read-only local-save parser has been tested on a fresh lab profile. It can produce more than screenshot parsing (progression, units/decks, gear, items, runes, skills, passive tree, workers and colonies). A complete advanced account has not yet been validated; some fresh-profile values were empty.
+- No email-based game account connector exists. Player reports describe a one-time email PIN in the game's own Save/Load flow, but this is not a public developer API.
+- Email alone must never authorize access to private player data. The recommended path is official in-game cloud load, followed by a local read-only device bridge and structured JSON transfer; no screenshots or OCR needed.
+- The rooted sideloaded lab emulator was rejected by the game with a store-installation warning. Do not bypass it. A supported official-client device path is still required.
+- The private parser/schema and account samples stay out of public GitHub.
+
 ## Next
-1. Skill damage and attack-speed bonuses in `dps.py` and `plan.py`.
-2. Arrows per shot, number of town archers, passive wave-point table, EXP parameters.
-3. Check boss at wave 5 and `sim.py` gold in game (blocked, see Lab).
-4. A small local web page over the tools (first step of phase 7).
+1. Confirm official email/OTP cloud LOAD on a supported installation, with the owner entering the PIN inside the official game.
+2. Prove a safe local device bridge can read the loaded app-private save without bypassing installation/integrity checks.
+3. Validate the private reader against a non-empty advanced profile and compare parsed values with the game UI.
+4. Add authenticated local JSON import and user/session isolation to the website; make it the primary onboarding path.
+5. Keep screenshots optional only as a fallback for unsupported devices.
+6. Continue combat model and simulator validation: skill damage, attack speed, arrows per shot, wave points and in-game boss/gold tests.
 
 ## Scope
 See PROJECT_VISION.md. Nothing targets online progress: no save editing, request forging or account changes.
 
 ## Lab
-- Game installed; the fresh profile is at wave 2. Snapshot `clean-preinstall` restores the pre-install state.
+- Game installed in CT107 lab; the fresh profile is at wave 2. Snapshot `clean-preinstall` restores the pre-install state.
 - The emulator unit runs with `-no-snapshot-load`: load the snapshot with `adb emu avd snapshot load clean-preinstall`.
 - Wave 2 stops after one kill behind a dimmed tutorial overlay; a person watching the screen should clear it.
 - The terminal host has 2 GB RAM: run one disassembly job at a time.
