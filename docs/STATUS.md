@@ -15,25 +15,24 @@ Updated: 2026-12-28.
 | 5: time model and speed button | overview; no local experiment | findings/2026-12-28-game-speed.md |
 | 6: simulator and optimizer | first versions, base values only | `tools/sim.py`, `dps.py`, `plan.py`, `skills.py` |
 | 7: advice website | first local version | private deployment; design findings in docs |
-| 8: screenshot-free account import | parser prototype exists; cloud/device bridge unverified | [account import assessment](findings/2026-12-28-account-import.md) |
+| 8: local companion + profile import | synthetic website/companion path implemented and tested; official client/device path unverified | [account import assessment](findings/2026-12-28-account-import.md), [companion guide](account-import-companion.md) |
 | 9: version diffing | not started | |
 
 ## Website and account-import status
-- The private website currently supports manual state, optional screenshot reading, local save-file reading and a nickname lookup for current-season wave.
-- The nickname-based public API returns season wave/time samples, not the complete account profile. Unit levels used by the tracker are stored locally by the tracker.
-- A private, read-only local-save parser has been tested on a fresh lab profile. It can produce more than screenshot parsing (progression, units/decks, gear, items, runes, skills, passive tree, workers and colonies). A complete advanced account has not yet been validated; some fresh-profile values were empty.
-- No email-based game account connector exists. Player reports describe a one-time email PIN in the game's own Save/Load flow, but this is not a public developer API.
-- Email alone must never authorize access to private player data. The recommended path is official in-game cloud load, followed by a local read-only device bridge and structured JSON transfer; no screenshots or OCR needed.
-- The rooted sideloaded lab emulator was rejected by the game with a store-installation warning. Do not bypass it. A supported official-client device path is still required.
-- The private parser/schema and account samples stay out of public GitHub.
+- The private website copy now has a per-user site login, per-user state/profile files, a single-use five-minute import token, a versioned JSON import endpoint, sync revisions, availability status, polling refresh and per-user profile deletion. The screenshot and save-file imports remain fallback paths.
+- A public local companion CLI reads only an owner-supplied local save file or uses an already-authorized ADB cat read, invokes the private parser outside Git, and sends only sanitized JSON over HTTPS. It does not authenticate to Grow Castle or handle the game email, password, PIN or cloud tokens.
+- The website profile and companion path have been validated with synthetic data, including two-user isolation, repeat sync, large integer strings, empty/partial data, errors, persistence and deletion. This does **not** validate a real Grow Castle account or the official client/device bridge.
+- Missing fields are represented as null; the website marks their categories unavailable/partial instead of inventing zeros. The private parser now keeps missing inventory, equipment, rune, orb, worker, tree and related data distinct from valid empty collections, and preserves additional schema-backed counters/raw fields without claiming semantic validation.
+- The public season endpoint provides current-season wave/time samples, not the complete account profile. The community tracker keeps player levels in its own local history; that endpoint is not an account-export API.
+- No RAON-published or explicitly authorized account-data API was identified in the reviewed material. Community reports of an in-game email PIN are not an API specification. The owner must use any verification only inside the official game.
+- The rooted sideloaded lab emulator was rejected with a store-installation warning. Do not bypass it. ADB and CT144 are unavailable in this run; access to app-private data from a supported official installation is unverified.
+- The private parser/schema, raw save samples, account snapshots, device-specific files and secrets remain outside the public GitHub repository.
 
-## Next
-1. Confirm official email/OTP cloud LOAD on a supported installation, with the owner entering the PIN inside the official game.
-2. Prove a safe local device bridge can read the loaded app-private save without bypassing installation/integrity checks.
-3. Validate the private reader against a non-empty advanced profile and compare parsed values with the game UI.
-4. Add authenticated local JSON import and user/session isolation to the website; make it the primary onboarding path.
-5. Keep screenshots optional only as a fallback for unsupported devices.
-6. Continue combat model and simulator validation: skill damage, attack speed, arrows per shot, wave points and in-game boss/gold tests.
+## Phase 8 remaining proof
+1. On a supported official installation, the owner performs Save/Load and any email PIN inside the game; verify that the intended cloud profile is locally loaded.
+2. On the owner-controlled target device, establish whether ordinary authorized ADB read-only access to the relevant save is permitted. If denied, stop and request a supported export/interface; do not elevate or bypass.
+3. With a non-empty test/owner-approved profile, compare each parsed field with the official game UI. In particular validate wave, gold, crystals, decks, equipment, orbs/runes, passive tree, workers, statue and colonies.
+4. Only after those checks can the flow be labelled validated for real accounts. Keep the synthetic result and the device/client result reported separately.
 
 ## Scope
 See PROJECT_VISION.md. Nothing targets online progress: no save editing, request forging or account changes.

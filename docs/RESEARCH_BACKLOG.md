@@ -3,13 +3,16 @@
 Keep priorities flexible. Add new work when evidence makes another question more valuable. Current state: [STATUS.md](STATUS.md).
 
 ## P0: screenshot-free full account import
+- [x] Define a versioned sanitized JSON profile with extraction/game metadata, null-vs-empty semantics and safe large integer handling.
+- [x] Implement the local companion CLI: owner-provided save input or read-only ADB cat, private parser path, hidden one-time website token prompt, HTTPS-only remote transfer.
+- [x] Implement website-side one-time token issuance/consumption, profile revisions, per-user storage, partial availability, persistence and deletion in the private site copy.
+- [x] Add synthetic tests for import/update, user isolation, unauthorized access, token replay, deletion, malformed input, missing data and large values.
 - [ ] Verify the official in-game Save/Load email + one-time PIN flow on a supported app installation; owner enters the PIN inside the official client.
-- [ ] Establish a local read-only bridge that can access the synced app-private save without bypassing installation or device-integrity checks.
-- [ ] Validate the private save parser on a non-empty advanced account/profile; compare parsed wave, gold, crystals, unit levels, decks, gear, items, runes, skills and passive-tree fields with the official game.
-- [ ] Define a versioned sanitized JSON export and an authenticated local device-to-site transfer.
-- [ ] Bind imported snapshots to a separately authenticated website user; do not use an email address alone as proof of ownership.
-- [ ] Keep the game PIN, passwords, cloud/session tokens, raw save and private schema out of the website's public tier and GitHub.
-- [ ] Remove screenshot reading from the primary onboarding flow; retain it only as an optional fallback.
+- [ ] Establish whether a supported, non-elevated read-only device bridge can access the synchronized app-private save. If denied, stop and request an authorized export/API.
+- [ ] Validate the private save parser on a non-empty advanced test profile; compare wave, gold, crystals, levels, decks, gear, items, orbs/runes, skills, passive tree and other fields against the official game.
+- [ ] Confirm compatibility with the actual deployment environment, HTTPS origin/reverse proxy and mobile browser; deploy only after the external host is identified and secured.
+- [x] Keep game PINs, passwords, cloud/session tokens, raw saves and the private parser/schema out of the public website tier and GitHub.
+- [x] Keep screenshot and save-file imports as fallback paths while the official client/device path remains unverified.
 
 ## P0: trustworthy binary and lab
 - [x] Obtain the app (supplied by the owner).
