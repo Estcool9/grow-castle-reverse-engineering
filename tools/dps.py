@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Base damage per second of a team, from your own extracted tables. Static model, Grow Castle 1.51.12.
+"""Damage per second of a team, from your own extracted tables. Static model, Grow Castle 1.51.12.
 
-usage: dps.py TEXTASSETS_DIR UNIT:LEVEL... [--wave W]
-       dps.py TEXTASSETS_DIR TownArcher:3000 Hunter:500 --wave 1000
+usage: dps.py TEXTASSETS_DIR UNIT:LEVEL... [--wave W] [--increased X] [--more Y]...
+       dps.py TEXTASSETS_DIR TownArcher:3000 Hunter:500 --wave 1000 --increased 2.5 --more 0.4 --more 1
 
 TownArcher is one archer on the wall ("Archer" alone is the hero of that name).
-Base values only: no items, tree, treasures, buffs, skills, crits or multi-target hits.
+--increased: additive bonuses, summed (2.5 = +250%). --more: each one multiplies on its own.
+Both apply to the whole team. No flat item damage, attack speed, skills, crits or multi-target hits.
 """
-import sys
+import argparse
+import math
 
 from sim import load, totals
 
@@ -27,28 +29,33 @@ def dps(units, name, level):
     return base_damage(units[name], level) / interval if interval > 0 else 0.0
 
 
+def bonus(increased, more):
+    return (1 + sum(increased)) * math.prod(1 + m for m in more)
+
+
 assert base_damage({"Damage": 10}, 11) == 20
 assert abs(dps({}, "TownArcher", 100) - 21.0) < 1e-9
+assert bonus([1, 1], [0.5, 1]) == 9
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    wave = None
-    if "--wave" in args:
-        i = args.index("--wave")
-        wave = int(args[i + 1])
-        del args[i:i + 2]
-    if len(args) < 2:
-        sys.exit(__doc__)
-    units = {u["Name"]: u for u in load(args[0], "Units")}
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("tables")
+    p.add_argument("units", nargs="+", metavar="UNIT:LEVEL")
+    p.add_argument("--wave", type=int)
+    p.add_argument("--increased", type=float, action="append", default=[])
+    p.add_argument("--more", type=float, action="append", default=[])
+    args = p.parse_args()
+    units = {u["Name"]: u for u in load(args.tables, "Units")}
+    factor = bonus(args.increased, args.more)
     team = 0.0
-    for spec in args[1:]:
+    for spec in args.units:
         name, _, level = spec.partition(":")
         if (name != "TownArcher" and name not in units) or not level.isdigit():
-            sys.exit(f"bad unit {spec!r}; names: TownArcher, {', '.join(units)}")
-        one = dps(units, name, int(level))
+            p.error(f"bad unit {spec!r}; names: TownArcher, {', '.join(units)}")
+        one = dps(units, name, int(level)) * factor
         team += one
         print(f"{name:<20} L{level:<7} {one:>14,.0f} dmg/s")
     print(f"{'team':<29} {team:>14,.0f} dmg/s")
-    if wave and team:
-        hp = totals(load(args[0], "Monsters"), wave)["hp"]
-        print(f"wave {wave}: {hp:,.0f} HP, {hp / team:,.0f} s of single-target fire")
+    if args.wave and team:
+        hp = totals(load(args.tables, "Monsters"), args.wave)["hp"]
+        print(f"wave {args.wave}: {hp:,.0f} HP, {hp / team:,.0f} s of single-target fire")
