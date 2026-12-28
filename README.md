@@ -12,10 +12,12 @@ An unofficial, evidence-driven study of Grow Castle as a complete system: gamepl
 - Never experiment on a production account or another player's data.
 - Do not tamper with paid currency, purchase receipts, rankings, guilds or live services.
 
-## Starting status
-The Android test environment boots and ADB sees an emulator. REA CLI can enumerate that device. **Grow Castle is not yet installed or analyzed.** The first milestone is to obtain a legitimate, verifiable app artifact, identify its signer and split layout, then perform a static inventory.
+## Public project website
 
-Version 1.51.12 / code 459 (December 2026) was previously seen in public release trackers. Treat it as a lead, not a verified artifact; check Google Play before use.
+**[growcastle.est1.dev](https://growcastle.est1.dev/)** is the public website for this research project. It provides Grow Castle player-stat entry/import features and advice on what to upgrade next. The currently deployed production build supports the existing site login, manual values, screenshot reading, local save-file upload and a season-wave lookup by in-game nickname. The new local companion import described in this repository is **not yet deployed to production**; see [the deployment and verification record](docs/WEBSITE_DEPLOYMENT.md).
+
+## Starting status
+The research environment and game build have been analyzed; this repository contains static findings, calculators, simulation and an owner-operated local companion prototype. Build 1.51.12 / code 459 was analyzed in the lab in December 2026; this is a recorded build, not a claim that it remains the latest release. See [the findings](docs/findings/2026-12-27-static-analysis.md) and [current status](docs/STATUS.md).
 
 ## Start here
 1. Read CLAUDE.md.
@@ -33,6 +35,7 @@ Publish methods, sanitized findings, original scripts and reproducible documenta
 ## Layout
 - CLAUDE.md — persistent instructions for Claude and other coding agents.
 - docs/ROADMAP.md — staged plan and exit criteria.
+- docs/WEBSITE_DEPLOYMENT.md — public site, verified hosting architecture, production limits and operational checks.
 - docs/EVIDENCE_STANDARD.md — evidence and confidence conventions.
 - docs/INFRASTRUCTURE_REVIEW.md — sanitized environment assessment.
 - docs/RESEARCH_BACKLOG.md — initial investigations.

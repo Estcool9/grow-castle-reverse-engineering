@@ -45,3 +45,7 @@ Thumbs.db
 .vscode/
 *.swp
 *.bak
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]

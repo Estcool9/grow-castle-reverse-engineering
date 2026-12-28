@@ -75,3 +75,28 @@ A direct cloud connector could be reconsidered only if RAON publishes or explici
 - [ ] Remove screenshot upload from the primary onboarding path; keep it only as an optional fallback for unsupported devices.
 
 **Conclusion:** the project has a promising screenshot-free extraction component already. The missing piece is a safe, supported way to get the official cloud save onto a local device and let the private reader inspect it. Email alone cannot do that.
+
+## Local companion and synthetic implementation update (2026-12-28)
+
+A first end-to-end software path is now implemented without pretending to solve the official-client access problem:
+
+- The private website copy has a site-only username/password session; a legacy one-user site state can be migrated after the owner re-enters the old **website** password. New account data is stored per website-user key, not in a global shared state file.
+- The site issues a random, hashed, five-minute, single-use bearer token scoped to the signed-in website user. The import endpoint accepts only the versioned local-reader source and bounded JSON, records a generated profile ID, revision, extraction/sync timestamps and category availability, and overwrites that user's latest snapshot.
+- The site UI displays imported summary values and the details already present in the parser output, refreshes profile status, retains a delete action, and leaves the existing file/screenshot routes available as fallbacks.
+- The public repository now contains a generic local companion CLI and synthetic tests. The CLI accepts either an already-obtained local file or uses only ADB's read-only cat command; it runs the private parser supplied from the local machine and sends the sanitized parser JSON over HTTPS. It never authenticates to Grow Castle and never asks for game email/password/PIN.
+- The private reader still remains outside the public repository. It now distinguishes absent fields from real zero/empty values for its main top-level data and inventory categories; the site classifies unavailable/partial values rather than treating missing data as verified zero.
+
+Validation completed: private site tests cover the import endpoint, synthetic complete/empty/partial profiles, two-user isolation, replay rejection, repeat sync without duplicate profile records, persistence across site login, deletion and error paths. Companion tests cover JSON shape, large integers, URL/path validation, read-only local file use, temp-file permissions, parser errors and truthful network failure reporting.
+
+Not validated: no real player account was accessed; no official-client cloud LOAD/PIN was performed; no target Android device was connected; no app-private file read permission was demonstrated; no advanced account's parsed values were compared against the in-game UI. The test only establishes the website/companion transport and synthetic data model.
+
+Deployment note: the host's old systemd unit referenced an unavailable path and no Grow Castle web service was installed. A loopback-only test instance may be used for validation; production deployment requires an identified host, an HTTPS reverse proxy/origin and appropriately protected data storage. Do not expose ADB or the local companion endpoint publicly.
+
+
+## Production website reconciliation — 2026-12-28
+
+The public site is [https://growcastle.est1.dev/](https://growcastle.est1.dev/). A live read-only check on 2026-12-28 found HTTP 200 for GET /, HEAD / returns 404, and GET /api/me reports a configured site password and an unauthenticated caller. The legacy POST /api/save-file, /api/screenshot and /api/live routes are present behind site authentication (unauthenticated requests return 401).
+
+The live production API does **not** contain the profile/token/companion-import routes implemented in the private development copy and documented by the companion branch: GET /api/profile, POST /api/companion-token, and POST /api/companion-import all return 404. Production is therefore not the companion-enabled build. No production login or player import was attempted. The live UI source exposes a site password, nickname/season lookup, screenshot upload and local save-file upload; no game email or PIN field is present.
+
+Hosting was separately checked on the actual Proxmox LXC hosts and in NPM's read-only SQLite metadata. The public deployment is a systemd-managed Node website behind Nginx Proxy Manager/OpenResty; it is not a Coolify application and the deployed app directory is not a Git checkout. See the sanitized [WEBSITE_DEPLOYMENT.md](../WEBSITE_DEPLOYMENT.md) for the public architecture and the private Obsidian project/homelab notes for internal evidence. The original source-sync procedure is not present in the deployed directory, so no production update was made.
