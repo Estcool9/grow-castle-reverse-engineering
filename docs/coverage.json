@@ -16,6 +16,6 @@
     "Time and speed":             [1,   0.5, 0,   0.5, 0,   1, 0,   0,   0.5],
     "Simulator and optimizer":    [1,   0.5, 1,   0.5, 0,   1, 0,   0.5, 0],
     "Account reader":             [1,   0,   0,   0,   0,   0, 0,   0.5, 0],
-    "Custom client":              [0,   0,   0,   0,   0,   0, 0,   0,   0]
+    "Custom client":              [0.5, 0,   0,   0.5, 0,   0, 0,   0.5, 0]
   }
 }
